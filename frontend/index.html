@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="宝宝小窝 - 记录我们的纪念日、故事和照片">
+    <meta name="theme-color" content="#FF9A4D">
+    <title>宝宝小窝 🏡</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/icon.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+KuaiLe&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <!-- 背景漂浮的小装饰 -->
+    <div class="floaties" aria-hidden="true">
+        <span style="--x: 5%;  --delay: 0s;   --size: 1.4rem; --dur: 13s">🏡</span>
+        <span style="--x: 16%; --delay: 2.2s; --size: 1rem;   --dur: 16s">🧡</span>
+        <span style="--x: 31%; --delay: 5.5s; --size: 1.1rem; --dur: 12s">✨</span>
+        <span style="--x: 62%; --delay: 1.4s; --size: 1.2rem; --dur: 15s">💛</span>
+        <span style="--x: 78%; --delay: 4s;   --size: 1.5rem; --dur: 14s">🏠</span>
+        <span style="--x: 92%; --delay: 6.5s; --size: 1rem;   --dur: 17s">✨</span>
+    </div>
+
+    <!-- 顶栏 -->
+    <header class="topbar">
+        <a class="brand" href="#home" aria-label="宝宝小窝首页">
+            <span class="brand-house">🏡</span>
+            <span class="brand-name">宝宝小窝</span>
+        </a>
+        <nav class="tabs" aria-label="页面导航">
+            <a href="#home" data-view-link="home">首页</a>
+            <a href="#anniversaries" data-view-link="anniversaries">纪念日</a>
+            <a href="#timeline" data-view-link="timeline">时光轴</a>
+            <a href="#map" data-view-link="map">旅行地图</a>
+            <a href="#photos" data-view-link="photos">照片墙</a>
+        </nav>
+        <button class="settings-btn" id="settingsBtn" aria-label="打开设置" title="小窝设置">⚙️</button>
+    </header>
+
+    <main class="page">
+        <!-- 首页 -->
+        <section class="view" id="view-home" data-view="home">
+            <div class="hero-scene">
+                <div class="house">
+                    <span class="chimney" aria-hidden="true"></span>
+                    <div class="roof" aria-hidden="true"></div>
+                    <div class="hero-card glass-card">
+                        <div class="hero-glow hero-glow-left" aria-hidden="true"></div>
+                        <div class="hero-glow hero-glow-right" aria-hidden="true"></div>
+
+                        <p class="hero-eyebrow">
+                            <span id="nameA">我</span><span class="heart-beat">❤</span><span id="nameB">宝宝</span>
+                            <span class="eyebrow-suffix">的小窝</span>
+                        </p>
+                        <h1 class="hero-title">宝宝小窝</h1>
+                        <p class="hero-sub">把我们的每一天，都收进这个小小的家</p>
+
+                        <div class="timer">
+                            <p class="timer-caption">我们已经在一起</p>
+                            <div class="timer-grid" aria-live="off">
+                                <div class="timer-cell">
+                                    <span class="timer-num" id="timerDays">--</span>
+                                    <span class="timer-unit">天</span>
+                                </div>
+                                <div class="timer-cell">
+                                    <span class="timer-num" id="timerHours">--</span>
+                                    <span class="timer-unit">时</span>
+                                </div>
+                                <div class="timer-cell">
+                                    <span class="timer-num" id="timerMinutes">--</span>
+                                    <span class="timer-unit">分</span>
+                                </div>
+                                <div class="timer-cell">
+                                    <span class="timer-num" id="timerSeconds">--</span>
+                                    <span class="timer-unit">秒</span>
+                                </div>
+                            </div>
+                            <p class="timer-hint" id="timerHint">还没有设置开始日期，点右上角 ⚙️ 设置一下吧</p>
+                        </div>
+
+                        <div class="hero-stats" id="heroStats"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-grid">
+                <section class="panel glass-card">
+                    <div class="panel-head">
+                        <h2>💝 即将到来</h2>
+                        <a href="#anniversaries" class="panel-link">全部 →</a>
+                    </div>
+                    <div id="homeUpcoming" class="upcoming-list"></div>
+                </section>
+
+                <section class="panel glass-card">
+                    <div class="panel-head">
+                        <h2>📖 最近的故事</h2>
+                        <a href="#timeline" class="panel-link">全部 →</a>
+                    </div>
+                    <div id="homeRecent" class="recent-list"></div>
+                </section>
+            </div>
+        </section>
+
+        <!-- 纪念日 -->
+        <section class="view hidden" id="view-anniversaries" data-view="anniversaries">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">纪念日</h1>
+                    <p class="page-sub">重要的日子，一个都不忘记</p>
+                </div>
+                <button class="btn btn-primary" id="addAnniversaryBtn">＋ 添加纪念日</button>
+            </div>
+            <div id="anniversaryList" class="anniversary-list"></div>
+        </section>
+
+        <!-- 时光轴 -->
+        <section class="view hidden" id="view-timeline" data-view="timeline">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">时光轴</h1>
+                    <p class="page-sub">每一个值得记住的瞬间</p>
+                </div>
+                <button class="btn btn-primary" id="addEventBtn">＋ 记录故事</button>
+            </div>
+            <div id="timelineList" class="timeline"></div>
+        </section>
+
+        <!-- 旅行地图 -->
+        <section class="view hidden" id="view-map" data-view="map">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">旅行地图</h1>
+                    <p class="page-sub">一起去过的地方，都会亮起来</p>
+                </div>
+                <div class="map-summary" id="mapSummary">已点亮 <strong>0</strong> 个省份</div>
+            </div>
+
+            <div class="map-layout">
+                <section class="map-card glass-card">
+                    <div id="chinaMap" class="china-map" role="img" aria-label="中国旅行地图"></div>
+                    <div class="map-legend">
+                        <span class="legend-item"><i class="legend-swatch unvisited"></i>还没去过</span>
+                        <span class="legend-item"><i class="legend-swatch visited"></i>去过（颜色越深，故事越多）</span>
+                        <span class="map-hint">点击省份查看 / 记录故事</span>
+                    </div>
+                    <div class="map-province-chips" id="mapProvinceChips"></div>
+                </section>
+
+                <aside class="province-card glass-card" id="provinceCard">
+                    <div class="province-placeholder">
+                        <span class="empty-emoji">🗺️</span>
+                        <p class="empty-title">点一下地图上的省份</p>
+                        <p class="empty-sub">看看我们在那里的故事，或者记录一段新的旅程</p>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- 照片墙 -->
+        <section class="view hidden" id="view-photos" data-view="photos">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">照片墙</h1>
+                    <p class="page-sub">把笑脸和风景都挂起来</p>
+                </div>
+                <button class="btn btn-primary" id="addPhotoBtn">＋ 上传照片</button>
+            </div>
+            <div id="photoGrid" class="photo-grid"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>🏡 宝宝小窝 · 记录我们的每一天</p>
+        <p class="footer-sub">未完待续 ❤️</p>
+    </footer>
+
+    <!-- 登录遮罩 -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-decor login-decor-1" aria-hidden="true"></div>
+        <div class="login-decor login-decor-2" aria-hidden="true"></div>
+        <div class="login-card glass-card">
+            <div class="login-house" aria-hidden="true">🏡</div>
+            <h1>宝宝小窝</h1>
+            <p class="login-sub">这里是我们的小秘密，请输入暗号</p>
+            <form id="loginForm" autocomplete="on">
+                <input type="password" id="loginPassword" name="password" placeholder="暗号" autocomplete="current-password"
+                    required autofocus>
+                <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">进屋 →</button>
+            </form>
+            <p class="login-error" id="loginError"></p>
+        </div>
+    </div>
+
+    <!-- 通用弹窗 -->
+    <div class="modal-mask hidden" id="modalMask">
+        <div class="modal-card glass-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+            <h2 id="modalTitle"></h2>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- 图片大图 -->
+    <div class="lightbox hidden" id="lightbox">
+        <button class="lightbox-close" id="lightboxClose" aria-label="关闭">×</button>
+        <figure class="lightbox-figure">
+            <img id="lightboxImg" alt="照片">
+            <figcaption id="lightboxCaption"></figcaption>
+        </figure>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="/vendor/echarts.min.js"></script>
+    <script type="module" src="/js/app.js"></script>
+</body>
+
+</html>
