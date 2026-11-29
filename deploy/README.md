@@ -67,6 +67,12 @@ scp baby-nest-deploy.tar.gz root@服务器IP:/tmp/
 ssh root@服务器IP "tar -xzf /tmp/baby-nest-deploy.tar.gz -C /opt/baby-nest && rm /tmp/baby-nest-deploy.tar.gz"
 ```
 
+> **Windows 打包注意**：`deploy/*.sh` 可能带 CRLF 换行，服务器上运行 `setup.sh` 会报 `set: pipefail: invalid option name`。解压后先执行：
+>
+> ```bash
+> sudo find /opt/baby-nest -type f \( -name "*.sh" -o -name "*.service" -o -name "*.conf" \) -exec sed -i 's/\r$//' {} +
+> ```
+
 如果本机没有 `tar` 或想用图形界面，可以用 WinSCP 把 `backend`、`frontend`、`deploy`、`README.md`、`.env.example` 上传到 `/opt/baby-nest`，注意排除 `backend/data` 和 `.venv`。
 
 > 如果 SSH 用户不是 `root`（例如阿里云的 `admin`），把上面的 `root@` 换成你的用户名，服务器上的命令前面加 `sudo` 即可。
@@ -200,6 +206,9 @@ sudo systemctl start baby-nest
    scp baby-nest-deploy.tar.gz root@服务器IP:/tmp/
    ssh root@服务器IP "tar -xzf /tmp/baby-nest-deploy.tar.gz -C /opt/baby-nest && rm /tmp/baby-nest-deploy.tar.gz"
    ```
+
+   > 如果解压后 `deploy/*.sh` 是 CRLF，先在服务器执行：
+   > `sudo find /opt/baby-nest -type f \( -name "*.sh" -o -name "*.service" -o -name "*.conf" \) -exec sed -i 's/\r$//' {} +`
 
 3. **在服务器上安装依赖并重启**：
 
