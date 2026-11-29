@@ -491,6 +491,18 @@ a {
     color: var(--text-faint);
 }
 
+.auto-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    font-weight: 500;
+    color: var(--primary-deep);
+    background: rgba(255, 154, 77, 0.14);
+    vertical-align: 2px;
+}
+
 .upcoming-days {
     margin-left: auto;
     flex: none;
@@ -756,6 +768,13 @@ a {
     color: var(--text-faint);
 }
 
+.anniv-age {
+    margin-top: 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--primary-deep);
+}
+
 .anniv-note {
     margin-top: 6px;
     font-size: 0.82rem;
@@ -802,6 +821,650 @@ a {
 .anniv-actions {
     display: flex;
     gap: 6px;
+}
+
+/* ---------- 自动里程碑 ---------- */
+
+.milestone-panel {
+    margin-bottom: 18px;
+    padding: 20px 22px;
+    animation: fadeUp 0.45s ease both;
+}
+
+.milestone-hint {
+    font-size: 0.72rem;
+    color: var(--text-faint);
+}
+
+.milestone-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.milestone-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 176, 103, 0.18);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.milestone-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+}
+
+.milestone-emoji {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    font-size: 1.25rem;
+    background: rgba(255, 196, 107, 0.25);
+}
+
+.milestone-main {
+    min-width: 0;
+}
+
+.milestone-main h3 {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.milestone-main p {
+    margin-top: 2px;
+    font-size: 0.74rem;
+    color: var(--text-faint);
+}
+
+.milestone-note {
+    display: inline-block;
+    margin-top: 3px;
+    font-size: 0.7rem;
+    color: var(--primary-deep);
+}
+
+.milestone-count {
+    margin-left: auto;
+    flex: none;
+    text-align: center;
+    color: var(--primary-deep);
+}
+
+.milestone-count strong {
+    display: block;
+    font-size: 1.2rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.milestone-count span {
+    font-size: 0.66rem;
+    color: var(--text-faint);
+}
+
+.milestone-count.is-today strong {
+    font-size: 0.8rem;
+    animation: pulse 1.4s ease-in-out infinite;
+}
+
+.milestone-empty {
+    grid-column: 1 / -1;
+    padding: 6px 2px;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: var(--text-faint);
+}
+
+/* ---------- 小日子 / 姨妈记录 ---------- */
+
+.period-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.period-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    animation: fadeUp 0.45s ease both;
+}
+
+.period-stat-label {
+    font-size: 0.75rem;
+    color: var(--text-faint);
+}
+
+.period-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.period-stat-value span {
+    margin-left: 4px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-faint);
+}
+
+.period-stat-sub {
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: var(--text-faint);
+}
+
+.period-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.period-calendar,
+.period-records {
+    padding: 22px;
+}
+
+.period-records {
+    display: flex;
+    flex-direction: column;
+}
+
+.calendar-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendar-head h2 {
+    flex: 1;
+    font-size: 1.05rem;
+    color: var(--text);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.calendar-head .btn-small {
+    margin-left: 4px;
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-top: 16px;
+    font-size: 0.72rem;
+    color: var(--text-faint);
+    text-align: center;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.cal-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    appearance: none;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.cal-cell:focus-visible {
+    outline: 2px solid var(--primary-deep);
+    outline-offset: 1px;
+}
+
+.cal-cell.has-intimacy::after {
+    content: "♥";
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 9px;
+    line-height: 1;
+    color: var(--primary-deep);
+    opacity: 0.85;
+}
+
+.cal-cell.is-period.has-intimacy::after {
+    color: #fff;
+}
+
+.cal-heart {
+    display: inline-block;
+    color: var(--primary-deep);
+    font-size: 12px;
+    line-height: 1;
+}
+
+.cal-cell.is-empty {
+    visibility: hidden;
+    cursor: default;
+}
+
+.cal-cell.is-predicted {
+    background: rgba(255, 154, 77, 0.16);
+    color: var(--primary-deep);
+}
+
+.cal-cell.is-fertile {
+    background: rgba(123, 191, 154, 0.16);
+    color: #4F8E6D;
+}
+
+.cal-cell.is-safe::before {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #7BBF9A;
+    transform: translateX(-50%);
+}
+
+.cal-cell.is-ovulation {
+    outline: 1.5px solid rgba(123, 191, 154, 0.85);
+    outline-offset: -2px;
+}
+
+.cal-detail-sub {
+    margin: 0 0 10px;
+    font-size: 0.72rem;
+    color: var(--text-faint);
+}
+
+.cal-detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.cal-status {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    color: var(--primary-deep);
+    background: rgba(255, 154, 77, 0.12);
+}
+
+.cal-status.period {
+    color: #fff;
+    background: var(--gradient-warm);
+}
+
+.cal-status.fertile {
+    color: #4F8E6D;
+    background: rgba(123, 191, 154, 0.16);
+}
+
+.cal-status.safe {
+    color: #4F8E6D;
+    background: rgba(123, 191, 154, 0.1);
+}
+
+.cal-status.intimacy {
+    color: #C4544F;
+    background: rgba(196, 84, 79, 0.1);
+}
+
+.cal-status.muted {
+    color: var(--text-faint);
+    background: rgba(180, 155, 132, 0.12);
+}
+
+.cal-detail-section {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(242, 117, 59, 0.15);
+}
+
+.cal-detail-section h4 {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+}
+
+.cal-detail-section p {
+    margin-top: 4px;
+    font-size: 0.76rem;
+    line-height: 1.6;
+    color: var(--text-soft);
+}
+
+.cal-detail-muted {
+    color: var(--text-faint) !important;
+}
+
+.cal-detail-note {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.cal-day-detail .intimacy-events {
+    margin-top: 6px;
+}
+
+.cal-cell.is-period {
+    color: #fff;
+    font-weight: 600;
+    background: var(--gradient-warm);
+    box-shadow: 0 4px 10px rgba(242, 117, 59, 0.22);
+}
+
+.cal-cell.is-today {
+    color: var(--primary-deep);
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+
+.cal-cell.is-period.is-today {
+    color: #fff;
+    box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.9),
+        0 0 0 4px rgba(242, 117, 59, 0.4);
+}
+
+.calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 16px;
+    font-size: 0.72rem;
+    color: var(--text-faint);
+}
+
+.cal-dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 4px;
+}
+
+.cal-dot.actual {
+    background: var(--gradient-warm);
+}
+
+.cal-dot.predicted {
+    background: rgba(255, 154, 77, 0.2);
+    border: 1px solid rgba(255, 154, 77, 0.4);
+}
+
+.cal-dot.fertile {
+    background: rgba(123, 191, 154, 0.2);
+    border: 1px solid rgba(123, 191, 154, 0.55);
+}
+
+.cal-dot.safe {
+    width: 7px;
+    height: 7px;
+    margin: 0 2px;
+    border-radius: 50%;
+    background: #7BBF9A;
+}
+
+.cal-dot.today {
+    box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+
+.period-disclaimer {
+    margin-top: 10px;
+    font-size: 0.7rem;
+    line-height: 1.5;
+    color: var(--text-faint);
+}
+
+.period-record-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    margin-top: 14px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.period-records-foot {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(242, 117, 59, 0.15);
+    font-size: 0.68rem;
+    color: var(--text-faint);
+    text-align: center;
+}
+
+.period-record {
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 176, 103, 0.16);
+}
+
+.period-record-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.period-record-title-row h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.period-record-sub {
+    margin-top: 3px;
+    font-size: 0.7rem;
+    color: var(--text-faint);
+}
+
+.period-record-symptoms {
+    margin-top: 6px;
+    font-size: 0.75rem;
+    color: var(--text-soft);
+}
+
+.period-record-note {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--text-soft);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.period-record-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.period-ongoing-tag {
+    color: #C4544F;
+    background: rgba(196, 84, 79, 0.1);
+}
+
+.intimacy-panel {
+    margin-top: 18px;
+    padding: 22px;
+}
+
+.intimacy-head h2 {
+    font-size: 1.1rem;
+    color: var(--text);
+}
+
+.intimacy-summary {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+}
+
+.intimacy-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.intimacy-list .empty-state {
+    grid-column: 1 / -1;
+}
+
+.intimacy-card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 176, 103, 0.16);
+}
+
+.intimacy-card-main {
+    min-width: 0;
+}
+
+.intimacy-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.intimacy-title-row h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.intimacy-events {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.intimacy-event {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 196, 107, 0.16);
+    font-size: 0.72rem;
+    color: var(--text-soft);
+}
+
+.intimacy-event-time {
+    font-weight: 600;
+    color: var(--primary-deep);
+    font-variant-numeric: tabular-nums;
+}
+
+.intimacy-events-empty {
+    margin-top: 6px;
+    font-size: 0.72rem;
+    color: var(--text-faint);
+}
+
+.intimacy-ago {
+    margin-left: auto;
+    font-size: 0.68rem;
+    color: var(--text-faint);
+}
+
+.intimacy-note {
+    margin-top: 6px;
+    font-size: 0.76rem;
+    line-height: 1.6;
+    color: var(--text-soft);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.intimacy-actions {
+    flex: none;
+    display: flex;
+    gap: 4px;
+}
+
+.intimacy-event-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.intimacy-event-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.field .intimacy-event-row input,
+.field .intimacy-event-row select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid rgba(242, 117, 59, 0.22);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.78);
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--text);
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.field .intimacy-event-row input:focus,
+.field .intimacy-event-row select:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 154, 77, 0.14);
+}
+
+.intimacy-event-row [data-remove-time]:disabled {
+    visibility: hidden;
+}
+
+.intimacy-add-time {
+    margin-top: 8px;
 }
 
 /* ---------- 时光轴 ---------- */
@@ -906,6 +1569,64 @@ a {
 
 .timeline-photos img:hover {
     transform: scale(1.05);
+}
+
+.timeline-more,
+.story-more {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 84px;
+    height: 84px;
+    border: 1px dashed rgba(242, 117, 59, 0.42);
+    border-radius: 12px;
+    background: rgba(255, 196, 107, 0.16);
+    color: var(--primary-deep);
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.timeline-more strong,
+.story-more strong {
+    font-size: 1.05rem;
+}
+
+.timeline-more span,
+.story-more span {
+    font-size: 0.64rem;
+    color: var(--text-soft);
+}
+
+.timeline-more:hover,
+.story-more:hover {
+    background: rgba(255, 196, 107, 0.32);
+    transform: scale(1.04);
+}
+
+.story-more {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+}
+
+.story-detail-link {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--primary-deep);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+}
+
+.story-detail-link:hover {
+    text-decoration: underline;
 }
 
 .timeline-actions {
@@ -1528,6 +2249,133 @@ a {
     border: 1px solid rgba(242, 117, 59, 0.2);
 }
 
+.existing-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px;
+}
+
+.existing-photo {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--bg-soft);
+}
+
+.existing-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.existing-photo.is-removed img {
+    opacity: 0.32;
+    filter: grayscale(1);
+}
+
+.existing-photo.is-removed::after {
+    content: "保存后删除";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    padding: 4px;
+    font-size: 0.68rem;
+    color: #fff;
+    text-align: center;
+    pointer-events: none;
+    background: rgba(80, 50, 30, 0.45);
+}
+
+.existing-photo-del {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(50, 32, 20, 0.62);
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.existing-photo-del:hover {
+    background: rgba(214, 69, 69, 0.92);
+}
+
+.existing-photo.is-removed .existing-photo-del {
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--primary-deep);
+}
+
+/* ---------- 故事详情 ---------- */
+
+.event-detail-meta {
+    margin-bottom: 10px;
+    font-size: 0.78rem;
+    color: var(--text-faint);
+}
+
+.event-detail-content {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--text-soft);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.event-detail-empty {
+    color: var(--text-faint);
+}
+
+.event-detail-photos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.detail-photo {
+    display: block;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    background: var(--bg-soft);
+    cursor: zoom-in;
+}
+
+.detail-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.detail-photo:hover img {
+    transform: scale(1.04);
+}
+
+.event-detail-hint {
+    margin-top: 8px;
+    font-size: 0.72rem;
+    color: var(--text-faint);
+}
+
 .modal-actions {
     display: flex;
     justify-content: flex-end;
@@ -1554,6 +2402,40 @@ a {
 .settings-actions #logoutBtn {
     color: #C4544F;
     border-color: rgba(196, 84, 79, 0.25);
+}
+
+.backup-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1.5px dashed rgba(242, 117, 59, 0.32);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.backup-box .backup-info {
+    flex: 1;
+    min-width: 180px;
+}
+
+.backup-box strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+}
+
+.backup-box p {
+    margin-top: 3px;
+    font-size: 0.75rem;
+    line-height: 1.55;
+    color: var(--text-faint);
+}
+
+.backup-box .btn {
+    flex-shrink: 0;
 }
 
 .form-hint code {
@@ -1700,6 +2582,47 @@ a {
     gap: 12px;
     max-width: min(1000px, 100%);
     max-height: 100%;
+}
+
+.lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.lightbox-nav.prev {
+    left: 18px;
+}
+
+.lightbox-nav.next {
+    right: 18px;
+}
+
+.lightbox-nav:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.lightbox-counter {
+    margin: 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 232, 207, 0.68);
+}
+
+.lightbox-counter:empty {
+    display: none;
 }
 
 .lightbox img {
@@ -1962,6 +2885,18 @@ a {
     .hero-scene {
         padding-top: 76px;
     }
+
+    .period-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .period-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .period-record-list {
+        max-height: none;
+    }
 }
 
 @media (max-width: 640px) {
@@ -1993,9 +2928,10 @@ a {
 
     .tabs a {
         flex: 1;
-        padding: 8px 6px;
-        font-size: 0.83rem;
+        padding: 8px 4px;
+        font-size: 0.78rem;
         text-align: center;
+        white-space: nowrap;
     }
 
     .settings-btn {
@@ -2068,6 +3004,48 @@ a {
         font-size: 1.7rem;
     }
 
+    .milestone-panel {
+        padding: 16px;
+    }
+
+    .milestone-list {
+        grid-template-columns: 1fr;
+    }
+
+    .period-stats {
+        gap: 10px;
+    }
+
+    .period-stat {
+        padding: 13px 14px;
+    }
+
+    .period-stat-value {
+        font-size: 1.25rem;
+    }
+
+    .period-calendar,
+    .period-records {
+        padding: 16px;
+    }
+
+    .calendar-grid {
+        gap: 2px;
+    }
+
+    .cal-cell {
+        border-radius: 9px;
+        font-size: 0.78rem;
+    }
+
+    .intimacy-panel {
+        padding: 16px;
+    }
+
+    .intimacy-head {
+        flex-wrap: wrap;
+    }
+
     .photo-grid {
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
         gap: 14px;
@@ -2112,6 +3090,14 @@ a {
         margin-top: 10px;
     }
 
+    .event-detail-photos {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .existing-photo-grid {
+        grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    }
+
     .login-card {
         padding: 34px 22px 26px;
     }
@@ -2139,6 +3125,34 @@ a {
 
     .province-head h2 {
         font-size: 1.3rem;
+    }
+
+    .lightbox {
+        padding: 18px 18px 76px;
+    }
+
+    .lightbox-nav {
+        top: auto;
+        bottom: 18px;
+        transform: none;
+        width: 44px;
+        height: 44px;
+        font-size: 1.8rem;
+    }
+
+    .lightbox-nav.prev {
+        left: calc(50% - 56px);
+    }
+
+    .lightbox-nav.next {
+        right: calc(50% - 56px);
+    }
+}
+
+@media (max-width: 340px) {
+    .tabs a {
+        padding: 8px 2px;
+        font-size: 0.72rem;
     }
 }
 

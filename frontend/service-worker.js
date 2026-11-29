@@ -1,7 +1,7 @@
 // 宝宝小窝 PWA Service Worker
 // 静态资源离线可用；/api 请求永远走网络，绝不缓存隐私数据。
 
-const CACHE_NAME = "baby-nest-v2";
+const CACHE_NAME = "baby-nest-v15";
 
 const APP_SHELL = [
     "/",
@@ -14,8 +14,10 @@ const APP_SHELL = [
     "/js/ui.js",
     "/js/home.js",
     "/js/anniversaries.js",
+    "/js/periods.js",
     "/js/timeline.js",
     "/js/event-form.js",
+    "/js/event-detail.js",
     "/js/map.js",
     "/js/photos.js",
     "/vendor/echarts.min.js",

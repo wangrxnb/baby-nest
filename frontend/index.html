@@ -41,6 +41,7 @@
         <nav class="tabs" aria-label="页面导航">
             <a href="#home" data-view-link="home">首页</a>
             <a href="#anniversaries" data-view-link="anniversaries">纪念日</a>
+            <a href="#periods" data-view-link="periods">小日子</a>
             <a href="#timeline" data-view-link="timeline">时光轴</a>
             <a href="#map" data-view-link="map">旅行地图</a>
             <a href="#photos" data-view-link="photos">照片墙</a>
@@ -122,7 +123,73 @@
                 </div>
                 <button class="btn btn-primary" id="addAnniversaryBtn">＋ 添加纪念日</button>
             </div>
+
+            <section class="milestone-panel glass-card hidden" id="milestonePanel">
+                <div class="panel-head">
+                    <h2>✨ 我们的里程碑</h2>
+                    <span class="milestone-hint">根据「在一起的第一天」自动计算</span>
+                </div>
+                <div class="milestone-list" id="milestoneList"></div>
+            </section>
+
             <div id="anniversaryList" class="anniversary-list"></div>
+        </section>
+
+        <!-- 小日子 / 姨妈记录 -->
+        <section class="view hidden" id="view-periods" data-view="periods">
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title">小日子</h1>
+                    <p class="page-sub">姨妈记录与周期预测，要好好照顾自己</p>
+                </div>
+                <button class="btn btn-primary" id="addPeriodBtn">＋ 记录姨妈</button>
+            </div>
+
+            <div class="period-stats" id="periodStats"></div>
+
+            <div class="period-layout">
+                <section class="period-calendar glass-card">
+                    <div class="calendar-head">
+                        <button class="icon-btn" id="calPrev" aria-label="上个月">‹</button>
+                        <h2 id="calTitle" aria-live="polite"></h2>
+                        <button class="icon-btn" id="calNext" aria-label="下个月">›</button>
+                        <button class="btn btn-ghost btn-small" id="calToday">回到本月</button>
+                    </div>
+                    <div class="calendar-weekdays" aria-hidden="true">
+                        <span>一</span><span>二</span><span>三</span><span>四</span>
+                        <span>五</span><span>六</span><span>日</span>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                    <div class="calendar-legend">
+                        <span class="legend-item"><i class="cal-dot actual"></i>经期</span>
+                        <span class="legend-item"><i class="cal-dot predicted"></i>预测经期</span>
+                        <span class="legend-item"><i class="cal-dot fertile"></i>易孕期</span>
+                        <span class="legend-item"><i class="cal-dot safe"></i>安全期</span>
+                        <span class="legend-item"><i class="cal-dot today"></i>今天</span>
+                        <span class="legend-item"><i class="cal-heart">♥</i>爱爱</span>
+                    </div>
+                    <p class="period-disclaimer" id="periodPredictionNote"></p>
+                </section>
+
+                <aside class="period-records glass-card">
+                    <div class="panel-head">
+                        <h2>📝 最近记录</h2>
+                    </div>
+                    <div id="periodRecordList" class="period-record-list"></div>
+                    <p class="period-records-foot">只有登录小窝的人能看到这些记录 💞</p>
+                </aside>
+            </div>
+
+            <section class="intimacy-panel glass-card">
+                <div class="panel-head intimacy-head">
+                    <div>
+                        <h2>💞 我们的亲密时光</h2>
+                        <p class="intimacy-summary" id="intimacySummary"></p>
+                    </div>
+                    <button class="btn btn-ghost" id="addIntimacyBtn">＋ 记录爱爱</button>
+                </div>
+                <div id="intimacyList" class="intimacy-list"></div>
+            </section>
         </section>
 
         <!-- 时光轴 -->
@@ -215,9 +282,12 @@
     <!-- 图片大图 -->
     <div class="lightbox hidden" id="lightbox">
         <button class="lightbox-close" id="lightboxClose" aria-label="关闭">×</button>
+        <button class="lightbox-nav prev" id="lightboxPrev" aria-label="上一张">‹</button>
+        <button class="lightbox-nav next" id="lightboxNext" aria-label="下一张">›</button>
         <figure class="lightbox-figure">
             <img id="lightboxImg" alt="照片">
             <figcaption id="lightboxCaption"></figcaption>
+            <p class="lightbox-counter" id="lightboxCounter"></p>
         </figure>
     </div>
 

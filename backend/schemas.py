@@ -14,6 +14,7 @@ class AnniversaryIn(BaseModel):
     date: str = ""
     lunar_month: Optional[int] = Field(default=None, ge=1, le=12)
     lunar_day: Optional[int] = Field(default=None, ge=1, le=30)
+    lunar_year: Optional[int] = Field(default=None, ge=1900, le=2099)
     is_leap_month: bool = False
     recurring: bool = True
     category: str = Field(default="other", max_length=20)
@@ -32,3 +33,21 @@ class SettingsIn(BaseModel):
     together_since: str = ""
     partner_a_name: str = Field(default="我", max_length=20)
     partner_b_name: str = Field(default="宝宝", max_length=20)
+
+
+class PeriodIn(BaseModel):
+    start_date: str = ""
+    end_date: Optional[str] = None
+    symptoms: list[str] = Field(default_factory=list)
+    note: str = Field(default="", max_length=500)
+
+
+class IntimacyEventIn(BaseModel):
+    time: str = ""
+    protection: str = ""
+
+
+class IntimacyIn(BaseModel):
+    date: str = ""
+    events: list[IntimacyEventIn] = Field(default_factory=list)
+    note: str = Field(default="", max_length=500)

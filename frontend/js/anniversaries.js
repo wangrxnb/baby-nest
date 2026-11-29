@@ -17,10 +17,55 @@ import {
 import { CATEGORIES, categoryMeta } from "./store.js";
 
 let cache = [];
+let milestoneData = { has_start: false, milestones: [] };
 
 export async function loadAnniversaries() {
-    cache = await apiGet("/api/anniversaries");
+    const [anniversaries, milestones] = await Promise.all([
+        apiGet("/api/anniversaries"),
+        apiGet("/api/milestones"),
+    ]);
+    cache = anniversaries;
+    milestoneData = milestones;
+    renderMilestones();
     render();
+}
+
+function renderMilestones() {
+    const panel = $("#milestonePanel");
+    const box = $("#milestoneList");
+    if (!panel || !box) return;
+
+    panel.classList.remove("hidden");
+
+    if (!milestoneData.has_start) {
+        box.innerHTML = `<p class="milestone-empty">在右上角 ⚙️ 设置里填好「在一起的第一天」，这里就会自动出现 100 天、1000 天和周年里程碑。</p>`;
+        return;
+    }
+
+    const items = milestoneData.milestones || [];
+    if (!items.length) {
+        box.innerHTML = `<p class="milestone-empty">暂时没有即将到来的里程碑，去设置里检查一下开始日期吧。</p>`;
+        return;
+    }
+
+    box.innerHTML = items
+        .map((item) => {
+            const countdown =
+                item.days_left === 0
+                    ? `<div class="milestone-count is-today"><strong>就是今天 🎉</strong></div>`
+                    : `<div class="milestone-count"><strong>${item.days_left}</strong><span>天后</span></div>`;
+
+            return `<article class="milestone-card">
+                <span class="milestone-emoji">${item.emoji || "✨"}</span>
+                <div class="milestone-main">
+                    <h3>${escapeHtml(item.title)}</h3>
+                    <p>${escapeHtml(formatDateCN(item.date, { withWeekday: true }))}</p>
+                    ${item.note ? `<span class="milestone-note">${escapeHtml(item.note)}</span>` : ""}
+                </div>
+                ${countdown}
+            </article>`;
+        })
+        .join("");
 }
 
 function render() {
@@ -46,6 +91,7 @@ function render() {
             );
 
             let countdown = "";
+            const age = ageLine(item);
             if (item.days_left === null) {
                 countdown = `<div class="anniv-count"><span>日期待确认</span></div>`;
             } else if (item.days_left === 0) {
@@ -64,6 +110,7 @@ function render() {
                         ${tags.join("")}
                     </div>
                     <p class="anniv-date">${escapeHtml(dateLine(item))}</p>
+                    ${age}
                     ${item.note ? `<p class="anniv-note">${escapeHtml(item.note)}</p>` : ""}
                 </div>
                 ${countdown}
@@ -76,19 +123,53 @@ function render() {
         .join("");
 }
 
+function occurrenceLabel(item) {
+    if (!item.occurrence || item.occurrence <= 0) return "";
+    return item.category === "birthday"
+        ? ` · 第 ${item.occurrence} 个生日`
+        : ` · 第 ${item.occurrence} 次`;
+}
+
 function dateLine(item) {
     if (item.calendar_type === "lunar") {
+        if (!item.recurring) {
+            const passed =
+                item.days_left !== null && item.days_left < 0 ? " · 已过去" : "";
+            return `${item.lunar_label} · ${formatDateCN(item.date, {
+                withWeekday: true,
+            })}${passed}`;
+        }
         const next = item.next_date ? ` · 下次 ${formatDateCN(item.next_date)}` : "";
-        return `${item.lunar_label}${next}`;
+        return `${item.lunar_label}${next}${occurrenceLabel(item)}`;
     }
     if (item.recurring) {
         const [, month, day] = item.date.split("-").map(Number);
-        const occurrence =
-            item.occurrence && item.occurrence > 0 ? ` · 第 ${item.occurrence} 次` : "";
-        return `每年 ${month} 月 ${day} 日${occurrence}`;
+        return `每年 ${month} 月 ${day} 日${occurrenceLabel(item)}`;
     }
     const passed = item.days_left !== null && item.days_left < 0 ? " · 已过去" : "";
     return `${formatDateCN(item.date, { withWeekday: true })}${passed}`;
+}
+
+function ageLine(item) {
+    if (
+        !item.recurring ||
+        item.category !== "birthday" ||
+        item.age === null ||
+        item.age === undefined
+    ) {
+        return "";
+    }
+    if (item.age === 0) {
+        const text =
+            item.days_left === 0
+                ? "🎂 今天出生，欢迎来到这个世界"
+                : "🎂 还不满 1 岁 · 已过 0 个生日";
+        return `<p class="anniv-age">${text}</p>`;
+    }
+    if (item.days_left === 0) {
+        return `<p class="anniv-age">🎂 今天 ${item.age} 岁啦 · 第 ${item.age} 个生日</p>`;
+    }
+    return `<p class="anniv-age">🎂 现在 ${item.age} 岁 · 已过 ${item.age} 个生日</p>`;
 }
 
 /* ---------- 交互 ---------- */
@@ -183,19 +264,26 @@ function openAnniversaryForm(item) {
                     <select name="lunar_day">${dayOptions}</select>
                     <label class="checkbox"><input type="checkbox" name="is_leap_month" ${item && item.is_leap_month ? "checked" : ""}> 闰月</label>
                 </div>
+                <label class="field">
+                    <span>农历年份（出生 / 开始，可选）</span>
+                    <input type="number" name="lunar_year" min="1900" max="${new Date().getFullYear()}"
+                        step="1" inputmode="numeric" placeholder="比如 1998"
+                        value="${item && item.lunar_year ? item.lunar_year : ""}">
+                </label>
+                <p class="form-hint">分类选「🎂 生日」并填写出生年份后，卡片会显示现在几岁、已经过了多少个生日。</p>
             </div>
 
             <label class="checkbox">
-                <input type="checkbox" name="recurring" ${item ? (item.recurring ? "checked" : "") : "checked"} ${isLunar ? "disabled checked" : ""}>
+                <input type="checkbox" name="recurring" ${item ? (item.recurring ? "checked" : "") : "checked"}>
                 每年都过一次
             </label>
+
+            <p class="form-hint" id="annivRecurringHint"></p>
 
             <label class="field">
                 <span>备注（可选）</span>
                 <textarea name="note" rows="2" maxlength="500" placeholder="想记住的小细节…">${escapeHtml(item ? item.note : "")}</textarea>
             </label>
-
-            <p class="form-hint">农历纪念日会每年自动换算成对应的公历日期。</p>
 
             <div class="modal-actions">
                 <button type="button" class="btn btn-ghost" data-cancel>取消</button>
@@ -221,18 +309,32 @@ function openAnniversaryForm(item) {
                 const lunarFields = body.querySelector("#lunarFields");
                 const recurring = form.elements.recurring;
                 const dateInput = form.elements.date;
+                const recurringHint = body.querySelector("#annivRecurringHint");
+
+                const updateRecurringHint = () => {
+                    const lunar = form.elements.calendar_type.value === "lunar";
+                    if (lunar) {
+                        recurringHint.textContent = recurring.checked
+                            ? "农历纪念日会每年自动换算成对应的公历日期；填写年份后会显示年龄和已过生日数。"
+                            : "只过一次的农历纪念日：填了年份就记录那一年的公历日期，没填则按最近一次记录。";
+                    } else {
+                        recurringHint.textContent = recurring.checked
+                            ? "每年自动循环，下一次日期会自动计算。"
+                            : "只记录这一次，不会每年重复。";
+                    }
+                };
 
                 const syncCalendar = () => {
                     const lunar = form.elements.calendar_type.value === "lunar";
                     solarFields.classList.toggle("hidden", lunar);
                     lunarFields.classList.toggle("hidden", !lunar);
                     dateInput.required = !lunar;
-                    recurring.disabled = lunar;
-                    if (lunar) recurring.checked = true;
+                    updateRecurringHint();
                 };
                 form.querySelectorAll('input[name="calendar_type"]').forEach((radio) => {
                     radio.addEventListener("change", syncCalendar);
                 });
+                recurring.addEventListener("change", updateRecurringHint);
                 syncCalendar();
 
                 form.addEventListener("submit", async (event) => {
@@ -244,8 +346,12 @@ function openAnniversaryForm(item) {
                         date: lunar ? "" : form.elements.date.value,
                         lunar_month: lunar ? Number(form.elements.lunar_month.value) : null,
                         lunar_day: lunar ? Number(form.elements.lunar_day.value) : null,
+                        lunar_year:
+                            lunar && form.elements.lunar_year.value
+                                ? Number(form.elements.lunar_year.value)
+                                : null,
                         is_leap_month: lunar ? form.elements.is_leap_month.checked : false,
-                        recurring: lunar ? true : form.elements.recurring.checked,
+                        recurring: form.elements.recurring.checked,
                         category: form.dataset.category || "other",
                         note: form.elements.note.value.trim(),
                     };

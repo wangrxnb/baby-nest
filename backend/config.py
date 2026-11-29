@@ -17,6 +17,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 DATA_DIR = Path(os.environ.get("BABY_NEST_DATA", str(BASE_DIR / "data")))
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 UPLOAD_DIR = DATA_DIR / "uploads"
+THUMB_DIR = DATA_DIR / "thumbs"
 DB_PATH = DATA_DIR / "baby-nest.db"
 
 # 进小窝的共享暗号（公网部署时务必修改！）
@@ -27,7 +28,7 @@ SESSION_DAYS = int(os.environ.get("SESSION_DAYS", "30"))
 # 部署到 HTTPS 后建议设置 COOKIE_SECURE=1
 COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "").lower() in {"1", "true", "yes"}
 
-MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_MB", "10")) * 1024 * 1024
+MAX_UPLOAD_BYTES = int(os.environ.get("MAX_UPLOAD_MB", "30")) * 1024 * 1024
 ALLOWED_IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 
 
@@ -51,3 +52,4 @@ SECRET_KEY = _load_secret_key()
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+THUMB_DIR.mkdir(parents=True, exist_ok=True)

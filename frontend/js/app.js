@@ -5,6 +5,7 @@ import { $, applyCoupleNames, closeModal, escapeHtml, openModal, toast } from ".
 import { state } from "./store.js";
 import { loadHome } from "./home.js";
 import { loadAnniversaries } from "./anniversaries.js";
+import { loadPeriods } from "./periods.js";
 import { loadTimeline } from "./timeline.js";
 import { loadMap } from "./map.js";
 import { loadPhotos } from "./photos.js";
@@ -12,6 +13,7 @@ import { loadPhotos } from "./photos.js";
 const views = {
     home: { el: $("#view-home"), load: loadHome },
     anniversaries: { el: $("#view-anniversaries"), load: loadAnniversaries },
+    periods: { el: $("#view-periods"), load: loadPeriods },
     timeline: { el: $("#view-timeline"), load: loadTimeline },
     map: { el: $("#view-map"), load: loadMap },
     photos: { el: $("#view-photos"), load: loadPhotos },
@@ -144,8 +146,16 @@ function openSettings() {
                 <input type="date" name="together_since"
                     value="${escapeHtml(state.settings.together_since || "")}">
             </label>
-            <p class="form-hint">设置后，首页会从这一天开始实时计时。</p>
+            <p class="form-hint">设置后，首页会从这一天开始实时计时，纪念日页还会自动显示 100 天、周年等里程碑。</p>
             <p class="form-hint">想换进门暗号？修改服务器上的 <code>.env</code> 里的 <code>APP_PASSWORD</code> 后重启服务即可。</p>
+
+            <div class="backup-box">
+                <div class="backup-info">
+                    <strong>💾 一键备份</strong>
+                    <p>把数据库和所有照片打包成 zip 下载，压缩包里附有恢复说明。</p>
+                </div>
+                <button type="button" class="btn btn-ghost" id="exportBackupBtn">导出备份</button>
+            </div>
 
             <div class="modal-actions settings-actions">
                 <button type="button" class="btn btn-ghost" id="logoutBtn">退出登录</button>
@@ -160,6 +170,16 @@ function openSettings() {
                 const submitBtn = form.querySelector('button[type="submit"]');
 
                 form.querySelector("[data-cancel]").addEventListener("click", closeModal);
+
+                form.querySelector("#exportBackupBtn").addEventListener("click", () => {
+                    toast("正在打包备份，准备好后会自动下载～");
+                    const link = document.createElement("a");
+                    link.href = "/api/backup/export";
+                    link.download = "";
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                });
 
                 form.querySelector("#logoutBtn").addEventListener("click", async () => {
                     try {
@@ -184,7 +204,11 @@ function openSettings() {
                         applyCoupleNames(settings);
                         closeModal();
                         toast("设置保存好啦 🏡");
-                        if (activeView === "home") await loadHome();
+                        if (activeView === "home") {
+                            await loadHome();
+                        } else if (activeView === "anniversaries") {
+                            await loadAnniversaries();
+                        }
                     } catch (err) {
                         toast(err.message, "error");
                         submitBtn.disabled = false;

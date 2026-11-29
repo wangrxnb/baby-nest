@@ -2,6 +2,7 @@
 # 宝宝小窝 - Ubuntu/Debian 一键部署脚本
 # 用法（在项目根目录、以 root 运行）：
 #   sudo bash deploy/setup.sh <域名> <邮箱>
+#   sudo bash deploy/setup.sh --no-domain    # 没有域名，先用 http://服务器IP 访问
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,14 +11,22 @@ DATA_DIR="/var/lib/baby-nest"
 SERVICE_USER="babynest"
 SERVICE_NAME="baby-nest"
 
+NO_DOMAIN=0
 DOMAIN="${1:-}"
 EMAIL="${2:-}"
+if [[ "$DOMAIN" == "--no-domain" || "$DOMAIN" == "-" ]]; then
+    NO_DOMAIN=1
+    DOMAIN=""
+    EMAIL=""
+fi
+DOMAIN_ENABLED=0
 PASSWORD_IS_NEW=0
 
 log() { printf '\n\033[1;33m[宝宝小窝]\033[0m %s\n' "$*"; }
 
 if [[ $EUID -ne 0 ]]; then
     echo "请用 root 运行：sudo bash deploy/setup.sh <域名> <邮箱>"
+    echo "没有域名时：sudo bash deploy/setup.sh --no-domain"
     exit 1
 fi
 
@@ -31,19 +40,26 @@ if [[ "$APP_DIR" == /root/* || "$APP_DIR" == /home/* ]]; then
     exit 1
 fi
 
-if [[ -z "$DOMAIN" ]]; then
-    read -rp "域名（例如 nest.example.com）: " DOMAIN
+if [[ $NO_DOMAIN -eq 0 && -z "$DOMAIN" ]]; then
+    read -rp "域名（没有域名直接回车，先用 IP 访问）: " DOMAIN
 fi
-if [[ -z "$EMAIL" ]]; then
-    read -rp "Let's Encrypt 证书邮箱: " EMAIL
-fi
-if [[ ! "$DOMAIN" =~ ^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; then
-    echo "域名格式不正确：$DOMAIN"
-    exit 1
-fi
-if [[ -z "$EMAIL" ]]; then
-    echo "邮箱不能为空"
-    exit 1
+
+if [[ $NO_DOMAIN -eq 1 || -z "$DOMAIN" ]]; then
+    DOMAIN="_"
+    EMAIL=""
+else
+    DOMAIN_ENABLED=1
+    if [[ -z "$EMAIL" ]]; then
+        read -rp "Let's Encrypt 证书邮箱: " EMAIL
+    fi
+    if [[ ! "$DOMAIN" =~ ^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; then
+        echo "域名格式不正确：$DOMAIN"
+        exit 1
+    fi
+    if [[ -z "$EMAIL" ]]; then
+        echo "邮箱不能为空"
+        exit 1
+    fi
 fi
 
 log "1/9 安装系统依赖..."
@@ -132,7 +148,7 @@ escape_env_value() {
     printf 'APP_PASSWORD="%s"\n' "$(escape_env_value "$APP_PASSWORD")"
     printf 'SESSION_DAYS=30\n'
     printf 'COOKIE_SECURE=0\n'
-    printf 'MAX_UPLOAD_MB=10\n'
+    printf 'MAX_UPLOAD_MB=30\n'
     printf 'SECRET_KEY=%s\n' "$SECRET_KEY"
     printf 'BABY_NEST_DATA=%s\n' "$DATA_DIR"
 } > "$ENV_FILE"
@@ -175,21 +191,26 @@ if ! ufw allow 'Nginx Full' >/dev/null 2>&1; then
 fi
 ufw --force enable >/dev/null 2>&1 || true
 
-log "9/9 申请 HTTPS 证书..."
-certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --email "$EMAIL" --redirect || true
-
+log "9/9 配置 HTTPS..."
 HTTPS_OK=0
-if grep -q 'ssl_certificate' "/etc/nginx/sites-available/$SERVICE_NAME" 2>/dev/null; then
-    sed -i 's/^COOKIE_SECURE=.*/COOKIE_SECURE=1/' "$ENV_FILE"
-    systemctl restart "$SERVICE_NAME"
-    HTTPS_OK=1
+if [[ $DOMAIN_ENABLED -eq 1 ]]; then
+    certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --email "$EMAIL" --redirect || true
+
+    if grep -q 'ssl_certificate' "/etc/nginx/sites-available/$SERVICE_NAME" 2>/dev/null; then
+        sed -i 's/^COOKIE_SECURE=.*/COOKIE_SECURE=1/' "$ENV_FILE"
+        systemctl restart "$SERVICE_NAME"
+        HTTPS_OK=1
+    else
+        echo
+        echo "HTTPS 申请失败。请检查："
+        echo "  1) 域名是否已解析到本机公网 IP；"
+        echo "  2) 云厂商安全组是否放行 80/443；"
+        echo "  3) 大陆服务器是否已完成 ICP 备案。"
+        echo "修复后重新运行本脚本即可。"
+    fi
 else
-    echo
-    echo "HTTPS 申请失败。请检查："
-    echo "  1) 域名是否已解析到本机公网 IP；"
-    echo "  2) 云厂商安全组是否放行 80/443；"
-    echo "  3) 大陆服务器是否已完成 ICP 备案。"
-    echo "修复后重新运行本脚本即可。"
+    echo "没有提供域名，跳过 HTTPS；先用 http://服务器公网IP 访问。"
+    echo "以后有域名了，重新运行 sudo bash deploy/setup.sh 域名 邮箱 即可启用 HTTPS。"
 fi
 
 if [[ -f "$SCRIPT_DIR/backup.sh" ]]; then
@@ -216,9 +237,18 @@ echo
 echo "============================================"
 echo " 宝宝小窝部署完成"
 echo "============================================"
-echo " 访问地址：http://$DOMAIN"
-if [[ "$HTTPS_OK" -eq 1 ]]; then
-    echo " 访问地址：https://$DOMAIN"
+if [[ $DOMAIN_ENABLED -eq 1 ]]; then
+    echo " 访问地址：http://$DOMAIN"
+    if [[ "$HTTPS_OK" -eq 1 ]]; then
+        echo " 访问地址：https://$DOMAIN"
+    fi
+else
+    PUBLIC_IP="$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || true)"
+    if [[ -z "$PUBLIC_IP" ]]; then
+        PUBLIC_IP="服务器公网IP"
+    fi
+    echo " 访问地址：http://$PUBLIC_IP"
+    echo " 提示：没有域名，暂用 HTTP 访问；以后绑定域名后可再启用 HTTPS。"
 fi
 if [[ "$PASSWORD_IS_NEW" -eq 1 ]]; then
     echo " 登录暗号：$APP_PASSWORD"

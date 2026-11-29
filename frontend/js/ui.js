@@ -110,24 +110,77 @@ const lightbox = $("#lightbox");
 const lightboxImg = $("#lightboxImg");
 const lightboxCaption = $("#lightboxCaption");
 const lightboxClose = $("#lightboxClose");
+const lightboxPrev = $("#lightboxPrev");
+const lightboxNext = $("#lightboxNext");
+const lightboxCounter = $("#lightboxCounter");
 
-export function openLightbox(url, caption = "") {
+let galleryPhotos = [];
+let galleryIndex = 0;
+
+function renderGalleryPhoto() {
+    if (!galleryPhotos.length) return;
+    const photo = galleryPhotos[galleryIndex];
+    const multiple = galleryPhotos.length > 1;
+
+    lightboxImg.src = photo.url;
+    lightboxImg.alt = photo.caption || "照片";
+    lightboxCaption.textContent = photo.caption || "";
+    if (lightboxCounter) {
+        lightboxCounter.textContent = multiple
+            ? `${galleryIndex + 1} / ${galleryPhotos.length}`
+            : "";
+    }
+    lightboxPrev?.classList.toggle("hidden", !multiple);
+    lightboxNext?.classList.toggle("hidden", !multiple);
+}
+
+function stepGallery(delta) {
+    if (galleryPhotos.length < 2) return;
+    galleryIndex = (galleryIndex + delta + galleryPhotos.length) % galleryPhotos.length;
+    renderGalleryPhoto();
+}
+
+/** 打开一组照片，index 为初始显示的照片序号。 */
+export function openPhotoGallery(photos, index = 0) {
     if (!lightbox) return;
-    lightboxImg.src = url;
-    lightboxImg.alt = caption || "照片";
-    lightboxCaption.textContent = caption || "";
+    const list = (photos || []).filter((photo) => photo && photo.url);
+    if (!list.length) return;
+    galleryPhotos = list;
+    galleryIndex = Math.min(Math.max(index, 0), list.length - 1);
+    renderGalleryPhoto();
     lightbox.classList.remove("hidden");
     syncBodyLock();
+}
+
+export function openLightbox(url, caption = "") {
+    if (!url) return;
+    openPhotoGallery([{ url, caption }], 0);
 }
 
 export function closeLightbox() {
     if (!lightbox) return;
     lightbox.classList.add("hidden");
     lightboxImg.src = "";
+    lightboxCaption.textContent = "";
+    if (lightboxCounter) lightboxCounter.textContent = "";
+    galleryPhotos = [];
+    galleryIndex = 0;
     syncBodyLock();
 }
 
 if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+if (lightboxPrev) {
+    lightboxPrev.addEventListener("click", (event) => {
+        event.stopPropagation();
+        stepGallery(-1);
+    });
+}
+if (lightboxNext) {
+    lightboxNext.addEventListener("click", (event) => {
+        event.stopPropagation();
+        stepGallery(1);
+    });
+}
 if (lightbox) {
     lightbox.addEventListener("click", (event) => {
         if (event.target === lightbox) closeLightbox();
@@ -135,8 +188,19 @@ if (lightbox) {
 }
 
 document.addEventListener("keydown", (event) => {
+    const lightboxOpen = lightbox && !lightbox.classList.contains("hidden");
+    if (lightboxOpen && event.key === "ArrowLeft") {
+        event.preventDefault();
+        stepGallery(-1);
+        return;
+    }
+    if (lightboxOpen && event.key === "ArrowRight") {
+        event.preventDefault();
+        stepGallery(1);
+        return;
+    }
     if (event.key !== "Escape") return;
-    if (lightbox && !lightbox.classList.contains("hidden")) {
+    if (lightboxOpen) {
         closeLightbox();
     } else if (modalMask && !modalMask.classList.contains("hidden")) {
         closeModal();

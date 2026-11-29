@@ -20,7 +20,15 @@ export async function loadHome() {
     applyCoupleNames(summary.settings);
     startTimer(summary.settings.together_since);
     renderStats(summary);
-    renderUpcoming(summary.next_anniversaries || []);
+
+    const upcoming = [
+        ...(summary.next_anniversaries || []),
+        ...(summary.next_milestones || []),
+    ]
+        .sort((a, b) => (a.days_left ?? 0) - (b.days_left ?? 0))
+        .slice(0, 4);
+    renderUpcoming(upcoming);
+
     renderRecent(summary.recent_events || []);
 }
 
@@ -91,13 +99,21 @@ function renderUpcoming(items) {
     if (!box) return;
 
     if (!items.length) {
-        box.innerHTML = emptyState("💝", "还没有纪念日", "去「纪念日」页面添加第一个吧");
+        box.innerHTML = emptyState(
+            "💝",
+            "还没有纪念日",
+            "去「纪念日」页面添加，或在设置里填好「在一起的第一天」"
+        );
         return;
     }
 
     box.innerHTML = items
         .map((item) => {
-            const meta = categoryMeta(item.category);
+            const isMilestone = Boolean(item.milestone);
+            const meta = isMilestone
+                ? { emoji: item.emoji || "✨" }
+                : categoryMeta(item.category);
+
             let countdown = "";
             if (item.days_left === 0) {
                 countdown = `<div class="upcoming-days is-today"><strong>就是今天</strong></div>`;
@@ -105,15 +121,21 @@ function renderUpcoming(items) {
                 countdown = `<div class="upcoming-days"><strong>${item.days_left}</strong><span>天后</span></div>`;
             }
 
-            const dateLine =
-                item.calendar_type === "lunar"
-                    ? `${item.lunar_label} · ${formatDateCN(item.next_date)}`
-                    : formatDateCN(item.next_date, { withWeekday: true });
+            let dateLine;
+            if (isMilestone) {
+                dateLine = `${formatDateCN(item.date, { withWeekday: true })}${
+                    item.note ? ` · ${item.note}` : ""
+                }`;
+            } else if (item.calendar_type === "lunar") {
+                dateLine = `${item.lunar_label} · ${formatDateCN(item.next_date)}`;
+            } else {
+                dateLine = formatDateCN(item.next_date, { withWeekday: true });
+            }
 
             return `<a class="upcoming-item" href="#anniversaries">
                 <span class="upcoming-emoji">${meta.emoji}</span>
                 <div class="upcoming-info">
-                    <h3>${escapeHtml(item.title)}</h3>
+                    <h3>${escapeHtml(item.title)}${isMilestone ? '<span class="auto-badge">自动</span>' : ""}</h3>
                     <p>${escapeHtml(dateLine)}</p>
                 </div>
                 ${countdown}
@@ -135,7 +157,7 @@ function renderRecent(items) {
         .map((item) => {
             const cover = item.photos && item.photos[0];
             const thumb = cover
-                ? `<img class="recent-thumb" src="${cover.url}" alt="" loading="lazy">`
+                ? `<img class="recent-thumb" src="${cover.thumb_url || cover.url}" alt="" loading="lazy" decoding="async">`
                 : `<span class="recent-emoji">📖</span>`;
             const preview = truncate(item.content || "记录了这段时光", 30);
 

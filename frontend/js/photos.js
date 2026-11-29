@@ -36,7 +36,7 @@ function render() {
     grid.innerHTML = cache
         .map(
             (photo) => `<figure class="photo-card" data-photo-id="${photo.id}">
-                <img src="${photo.url}" alt="${escapeHtml(photo.caption || "照片")}" loading="lazy">
+                <img src="${photo.thumb_url || photo.url}" alt="${escapeHtml(photo.caption || "照片")}" loading="lazy" decoding="async">
                 <figcaption class="photo-caption">${escapeHtml(photo.caption || "")}</figcaption>
                 <button type="button" class="photo-del" data-del="${photo.id}" aria-label="删除照片" title="删除照片">✕</button>
             </figure>`
@@ -98,7 +98,7 @@ function openPhotoForm() {
                 <input name="caption" maxlength="200" placeholder="比如：第一次一起看海">
             </label>
 
-            <p class="form-hint">支持 jpg / png / gif / webp，单张不超过 10MB。</p>
+            <p class="form-hint">支持 jpg / png / gif / webp，单张不超过 30MB。手机上一次选太多照片可能卡住，建议分 20～30 张上传。</p>
 
             <div class="modal-actions">
                 <button type="button" class="btn btn-ghost" data-cancel>取消</button>

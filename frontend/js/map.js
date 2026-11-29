@@ -7,14 +7,16 @@ import {
     emptyState,
     escapeHtml,
     formatDateCN,
-    openLightbox,
+    openPhotoGallery,
     toast,
 } from "./ui.js";
 import { PROVINCES } from "./store.js";
 import { openEventForm } from "./event-form.js";
+import { openEventDetail } from "./event-detail.js";
 
 const MAP_URL = "/vendor/china.json";
 const VISIT_COLORS = ["#FFE3BC", "#FFCE8F", "#FFB463", "#F6924D", "#EC743A"];
+const PREVIEW_PHOTO_LIMIT = 6;
 
 let chart = null;
 let geoLoaded = false;
@@ -273,13 +275,23 @@ function renderProvincePanel(province, events) {
 }
 
 function renderStory(item) {
-    const photos = (item.photos || [])
+    const allPhotos = item.photos || [];
+    const photos = allPhotos
+        .slice(0, PREVIEW_PHOTO_LIMIT)
         .map(
-            (photo) => `<img src="${photo.url}" alt="${escapeHtml(photo.caption || "照片")}"
-                data-full="${photo.url}" data-caption="${escapeHtml(photo.caption || "")}"
-                loading="lazy" title="点击查看大图">`
+            (photo, photoIndex) => `<img src="${photo.thumb_url || photo.url}" alt="${escapeHtml(photo.caption || "照片")}"
+                data-photo-index="${photoIndex}" data-event-id="${item.id}"
+                loading="lazy" decoding="async" title="点击查看大图">`
         )
         .join("");
+    const moreCount = allPhotos.length - PREVIEW_PHOTO_LIMIT;
+    const more =
+        moreCount > 0
+            ? `<button type="button" class="story-more" data-more-photos="${item.id}"
+                title="查看全部 ${allPhotos.length} 张照片">
+                <strong>+${moreCount}</strong><span>查看全部</span>
+            </button>`
+            : "";
 
     return `<article class="travel-story">
         <div class="story-head">
@@ -292,7 +304,8 @@ function renderStory(item) {
         </div>
         <h3>${escapeHtml(item.title)}</h3>
         ${item.content ? `<p class="story-content">${escapeHtml(item.content)}</p>` : ""}
-        ${photos ? `<div class="story-photos">${photos}</div>` : ""}
+        ${photos || more ? `<div class="story-photos">${photos}${more}</div>` : ""}
+        <button type="button" class="story-detail-link" data-detail="${item.id}">查看详情 →</button>
     </article>`;
 }
 
@@ -301,7 +314,30 @@ if (provinceCard) {
     provinceCard.addEventListener("click", async (event) => {
         const photoImg = event.target.closest(".story-photos img");
         if (photoImg) {
-            openLightbox(photoImg.dataset.full, photoImg.dataset.caption || "");
+            const item = panelCache.find(
+                (entry) => entry.id === Number(photoImg.dataset.eventId)
+            );
+            if (item) {
+                openPhotoGallery(item.photos || [], Number(photoImg.dataset.photoIndex) || 0);
+            }
+            return;
+        }
+
+        const moreBtn = event.target.closest("[data-more-photos]");
+        if (moreBtn) {
+            const item = panelCache.find(
+                (entry) => entry.id === Number(moreBtn.dataset.morePhotos)
+            );
+            if (item) openEventDetail(item);
+            return;
+        }
+
+        const detailBtn = event.target.closest("[data-detail]");
+        if (detailBtn) {
+            const item = panelCache.find(
+                (entry) => entry.id === Number(detailBtn.dataset.detail)
+            );
+            if (item) openEventDetail(item);
             return;
         }
 
